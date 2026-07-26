@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#12594e">
+  <title>Kellerkönig</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>👑 Kellerkönig</h1>
+    <span id="syncStatus" class="sync-status" title="Verbindungsstatus"></span>
+  </header>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-view="spielen" class="active">🏓<span>Spielen</span></button>
+    <button data-view="runden">📅<span>Runden</span></button>
+    <button data-view="rangliste">🏆<span>Rangliste</span></button>
+    <button data-view="duelle">⚔️<span>Duelle</span></button>
+    <button data-view="statistik">📊<span>Statistik</span></button>
+    <button data-view="setup">⚙️<span>Setup</span></button>
+  </nav>
+
+  <main id="main">
+
+    <!-- ============ Spielen ============ -->
+    <section id="view-spielen" class="view active">
+      <div id="activeRound"></div>
+
+      <div class="card" id="newRoundCard">
+        <h2>Neue Begegnung</h2>
+        <div class="form-row">
+          <label>Datum
+            <input type="date" id="nrDatum">
+          </label>
+          <label>Modus
+            <select id="nrModus">
+              <option value="1">Jeder gegen jeden (1×)</option>
+              <option value="2">Hin- und Rückrunde (2×)</option>
+            </select>
+          </label>
+        </div>
+        <label>Wer ist dabei?</label>
+        <div id="nrPlayers" class="chips"></div>
+        <div class="inline-add">
+          <input type="text" id="nrNewPlayer" placeholder="Neuer Spieler…" autocomplete="off">
+          <button class="btn" id="btnAddPlayerQuick">+</button>
+        </div>
+        <label>Notiz (optional)
+          <input type="text" id="nrNotiz" placeholder="z. B. Kellermeisterschaft, Grillabend …">
+        </label>
+        <p class="hint" id="nrPreview"></p>
+        <div class="form-actions">
+          <button class="btn primary" id="btnStartRound">Begegnung starten</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Runden ============ -->
+    <section id="view-runden" class="view">
+      <div class="filter-row">
+        <select id="roundsYear"></select>
+        <select id="roundsPlayer"></select>
+      </div>
+      <div id="roundsList"></div>
+    </section>
+
+    <!-- ============ Rangliste ============ -->
+    <section id="view-rangliste" class="view">
+      <div class="filter-row">
+        <select id="rankRange"></select>
+        <div class="seg" id="rankOnlyActive">
+          <button data-val="1" class="active">Aktive</button>
+          <button data-val="">Alle</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tabelle <span class="h2sub" id="rankSubtitle"></span></h2>
+        <div class="table-scroll"><table id="rankTable"></table></div>
+        <p class="chart-note">Sortierung per Klick auf die Spaltenköpfe. <b>Elo</b> startet bei 1000
+          und bewertet jeden Sieg danach, wie stark der Gegner war — dadurch ist die Rangliste auch
+          fair, wenn nicht alle gleich oft dabei sind.</p>
+      </div>
+      <div class="card">
+        <h2>Elo-Verlauf</h2>
+        <div class="chart-wrap"><canvas id="eloChart"></canvas></div>
+        <p class="chart-note">Eine Linie je Spieler, ein Punkt je Begegnung.</p>
+      </div>
+    </section>
+
+    <!-- ============ Duelle ============ -->
+    <section id="view-duelle" class="view">
+      <div class="filter-row">
+        <select id="duelRange"></select>
+      </div>
+      <div class="card">
+        <h2>Kreuztabelle</h2>
+        <p class="chart-note">Bilanz aus Sicht der <b>Zeile</b> (Siege : Niederlagen). Zelle antippen für Details.</p>
+        <div class="table-scroll"><table id="h2hTable" class="matrix"></table></div>
+      </div>
+      <div class="card" id="duelDetailCard" hidden>
+        <h2 id="duelDetailTitle">Duell</h2>
+        <div id="duelDetail"></div>
+      </div>
+      <div class="card">
+        <h2>Lieblings- und Angstgegner</h2>
+        <p class="chart-note">Ab 3 gemeinsamen Partien.</p>
+        <div id="favFoe"></div>
+      </div>
+    </section>
+
+    <!-- ============ Statistik ============ -->
+    <section id="view-statistik" class="view">
+      <div class="filter-row">
+        <select id="statRange"></select>
+      </div>
+
+      <div class="card">
+        <h2>Auszeichnungen</h2>
+        <div id="awards" class="awards"></div>
+      </div>
+
+      <div class="card">
+        <h2>Rekorde</h2>
+        <div id="records" class="records-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Nervenstärke</h2>
+        <p class="chart-note">Wie läuft es, wenn es eng wird? Entscheidungssatz = 3. Satz,
+          Verlängerung = Satz ging über 10:10 hinaus.</p>
+        <div class="table-scroll"><table id="nervesTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Ballpunkte je Satz</h2>
+        <div class="chart-wrap"><canvas id="pointsChart"></canvas></div>
+        <p class="chart-note">Erzielte gegen zugelassene Punkte — wer hoch erzielt und wenig zulässt,
+          gewinnt nicht nur, sondern dominiert.</p>
+      </div>
+
+      <div class="card">
+        <h2>Satz für Satz</h2>
+        <p class="chart-note">Siegquote je Satznummer — wer startet stark, wer dreht am Ende auf?</p>
+        <div class="table-scroll"><table id="setPhaseTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Aktivität</h2>
+        <div class="table-scroll"><table id="activityTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ Setup ============ -->
+    <section id="view-setup" class="view">
+      <div class="card">
+        <h2>Verbindung (Google Sheets)</h2>
+        <p class="hint">Apps-Script-Web-App-URL und Token eintragen — Anleitung siehe
+          <code>apps-script/Code.gs</code> bzw. README. <b>Alle Mitspieler tragen dieselbe URL und
+          dasselbe Token ein</b>, dann sehen alle dieselben Daten.</p>
+        <label>Web-App-URL
+          <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec">
+        </label>
+        <label>Token
+          <input type="password" id="cfgToken" placeholder="Geheimes Token">
+        </label>
+        <div class="form-actions">
+          <button class="btn primary" id="btnConnect">Verbinden &amp; laden</button>
+          <button class="btn" id="btnReload">Neu laden</button>
+        </div>
+        <p id="connectMsg" class="hint"></p>
+        <label class="check"><input type="checkbox" id="cfgAutoRefresh"> Automatisch aktualisieren
+          (alle 20 s, wenn die App offen ist)</label>
+        <label class="check"><input type="checkbox" id="cfgPoints"> Ballpunkte je Satz erfassen</label>
+        <p class="chart-note">Ohne Ballpunkte tippt ihr nur 2:0 / 2:1 an — das geht schneller, aber
+          Ballstatistik, Verlängerungen und Comebacks bleiben dann leer. Die Sätze werden in dem Fall
+          als 2:1 markiert, damit im Sheet erkennbar ist, dass keine echten Punkte erfasst wurden.</p>
+      </div>
+
+      <div class="card">
+        <h2>Spieler</h2>
+        <div class="inline-add">
+          <input type="text" id="newPlayer" placeholder="Name" autocomplete="off">
+          <button class="btn primary" id="btnAddPlayer">Hinzufügen</button>
+        </div>
+        <div id="playerList"></div>
+        <p class="chart-note">Inaktive Spieler tauchen bei neuen Begegnungen nicht mehr auf,
+          bleiben aber in allen Statistiken.</p>
+      </div>
+
+      <div class="card">
+        <h2>Demo-Modus</h2>
+        <p class="hint">Zum Ausprobieren ohne Google Sheet: erzeugt eine Beispiel-Saison, die nur
+          lokal im Browser liegt. Beim Verbinden mit dem Sheet wird der Demo-Modus beendet.</p>
+        <div class="form-actions">
+          <button class="btn" id="btnDemo">Demo-Modus starten</button>
+          <button class="btn" id="btnDemoEnd" hidden>Demo beenden</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ Ergebnis-Dialog ============ -->
+  <div class="modal" id="dlgResult" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="dlgTitle">Ergebnis</div>
+          <div class="modal-sub" id="dlgSub"></div>
+        </div>
+        <button class="icon-btn" id="dlgClose" aria-label="Schließen">✕</button>
+      </div>
+
+      <div id="dlgPoints">
+        <div class="score-head">
+          <span id="dlgNameA">A</span>
+          <span class="score-mid">Satz</span>
+          <span id="dlgNameB">B</span>
+        </div>
+        <div id="dlgSets"></div>
+      </div>
+
+      <div id="dlgQuick" class="quick-grid" hidden></div>
+
+      <p class="dlg-msg" id="dlgMsg"></p>
+      <div class="form-actions">
+        <button class="btn primary" id="dlgSave">Speichern</button>
+        <button class="btn" id="dlgReset">Zurücksetzen</button>
+        <button class="btn danger" id="dlgDelete">Partie löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Runden-Detail-Dialog ============ -->
+  <div class="modal" id="dlgRound" hidden>
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="dlgRoundTitle">Begegnung</div>
+          <div class="modal-sub" id="dlgRoundSub"></div>
+        </div>
+        <button class="icon-btn" id="dlgRoundClose" aria-label="Schließen">✕</button>
+      </div>
+      <div id="dlgRoundBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="chart.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
